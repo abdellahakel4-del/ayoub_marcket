@@ -1,0 +1,58 @@
+import streamlit as st
+
+# إعدادات واجهة الموبايل الاحترافية
+st.set_page_config(page_title="Shop Pro 2026", page_icon="🛍️", layout="centered")
+
+# لمسة جمالية للخلفية والأزرار
+st.markdown("""
+    <style>
+    .stApp { background-color: #050505; }
+    .stButton>button { 
+        width: 100%; border-radius: 15px; height: 3.5em; 
+        background: linear-gradient(45deg, #1e90ff, #00ced1);
+        color: white; font-weight: bold; border: none;
+    }
+    .total-text { font-size: 35px; color: #00ffcc; font-weight: bold; text-align: center; }
+    </style>
+    """, unsafe_allow_html=True)
+
+st.title("🛍️ Market Pro Mobile")
+st.write("Welcome to your pocket store!")
+
+# السلة
+if "cart" not in st.session_state:
+    st.session_state.cart = {}
+
+# قائمة المنتجات
+items = {
+    "Milk 🥛": 1.5,
+    "Bread 🍞": 0.8,
+    "Sugar 🍬": 1.2,
+    "Coffee ☕": 4.5
+}
+
+# تصميم أزرار المنتجات
+cols = st.columns(2)
+for i, (name, price) in enumerate(items.items()):
+    with cols[i % 2]:
+        if st.button(f"Add {name}\n${price}"):
+            st.session_state.cart[name] = st.session_state.cart.get(name, 0) + price
+            st.toast(f"{name} added!")
+
+st.divider()
+
+# عرض الفاتورة
+st.subheader("Order Summary")
+if st.session_state.cart:
+    for item, total in st.session_state.cart.items():
+        st.write(f"🔹 {item}: **${total:.2f}**")
+    
+    grand_total = sum(st.session_state.cart.values())
+    st.markdown(f"<p class='total-text'>Total: ${grand_total:.2f}</p>", unsafe_allow_html=True)
+    
+    if st.button("✅ Checkout & Pay"):
+        st.balloons()
+        st.success("Order Placed Successfully!")
+        st.session_state.cart = {}
+else:
+    st.info("Your cart is empty. Tap products to add.")
